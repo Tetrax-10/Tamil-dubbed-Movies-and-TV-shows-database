@@ -36,6 +36,7 @@ program
     // IMDB specific functions
     .option("-r, --refetch", "Refetches unavailable IMDB titles which failed while extracting")
     .option("-m, --mismatch", "Creates IMDB mismatched database for manual review")
+    .option("-mm, --mergeMismatch", "Merges IMDB mismatched database after manual review into IMDb database")
     .option("-sy, --sync", "Syncs IMDB list with local cache")
     .option("-csv, --csv", "Creates CSV file that can be used to import all tamil dubbed titles in IMDB and Letterboxd list")
 
@@ -66,6 +67,7 @@ if (process.argv.length <= 2) {
         await ImdbUtils.misc.reScrapeUnavailableTitles()
         await ImdbUtils.db.update()
         ImdbUtils.db.createMismatched()
+        ImdbUtils.db.mergeMismatched()
         ImdbUtils.cache.update()
         ImdbUtils.misc.createCsvExport()
         await ImdbScraper.list.clear()

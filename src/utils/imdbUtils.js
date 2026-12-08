@@ -3,6 +3,7 @@ import ImdbScraper from "../helper/imdbScraper.js"
 import Shared from "../shared/shared.js"
 import Glob from "./glob.js"
 import SortUtils from "./sortUtils.js"
+import Utils from "./utils.js"
 
 const ImdbUtils = (() => {
     function processImdb({ forceRun = false } = {}) {
@@ -30,7 +31,7 @@ const ImdbUtils = (() => {
             }
         }
 
-        // adds titles that are manually described in public/imdb/addTitles.json
+        // adds titles that are manually added in public/imdb/addTitles.json
         for (const titleKey in imdbAddTitles) {
             sortedAndFiltered[titleKey] = imdbAddTitles[titleKey]
         }
@@ -51,9 +52,9 @@ const ImdbUtils = (() => {
         const reScrapableTitles = []
 
         for (const titleKey in imdb) {
-            const [imdbName, imdbYear, imdbID] = imdb[titleKey]
+            const [imdbName, imdbYear, imdbId] = imdb[titleKey]
             if (
-                (imdbName === null || imdbYear === null || imdbID === null) &&
+                (imdbName === null || imdbYear === null || imdbId === null) &&
                 !imdbCache.hasOwnProperty(titleKey) &&
                 !imdbAddTitles.hasOwnProperty(titleKey) &&
                 !imdbUnavailableTitles.includes(titleKey)
@@ -124,11 +125,13 @@ const ImdbUtils = (() => {
         const imdb = Glob.get.json(Shared.imdb.path.db)
         const imdbUnavailableTitles = Glob.get.json(Shared.imdb.path.unavailableTitles)
         const isaiDubDbCorrectTitleNames = Glob.get.json(Shared.isaiDub.path.correctTitleNames)
-        const mismatchedImdb = {}
 
+        const imdbMismatched = {}
+
+        let autoCorrectedTitlesCount = 0
         for (const titleKey in imdb) {
             let name, year
-            const [imdbName, imdbYear, imdbID] = imdb[titleKey]
+            const [imdbName, imdbYear, imdbId] = imdb[titleKey]
 
             // gets correct title name and year if not found it just splits the key with "|"
             if (isaiDubDbCorrectTitleNames.hasOwnProperty(titleKey)) {
@@ -137,25 +140,117 @@ const ImdbUtils = (() => {
                 ;[name, year] = titleKey.split("|")
             }
 
-            const areRequiredDataAvailable = name && year && imdbName && imdbYear && imdbID
             const isTitlesNotFoundOnImdb = imdbUnavailableTitles.includes(titleKey)
 
             // filters mismatched title key and values
-            if (isTitlesNotFoundOnImdb) {
+            if (isTitlesNotFoundOnImdb || (name === imdbName && year === imdbYear)) {
                 continue
-            } else if (!(areRequiredDataAvailable && name.toLowerCase() === imdbName.toLowerCase() && year === imdbYear)) {
-                mismatchedImdb[titleKey] = imdb[titleKey]
+            } else {
+                const isSameTitle = Utils.isSameTitle(name, imdbName)
+
+                const yearNum = parseInt(year, 10)
+                const imdbYearNum = parseInt(imdbYear, 10)
+
+                if (imdbId && isSameTitle && [imdbYearNum, imdbYearNum - 1, imdbYearNum + 1].includes(yearNum)) {
+                    isaiDubDbCorrectTitleNames[titleKey] = `${imdbName}|${imdbYear}`
+                    autoCorrectedTitlesCount++
+                } else {
+                    imdbMismatched[titleKey] = imdb[titleKey]
+                }
             }
         }
 
-        if (Object.keys(mismatchedImdb).length) {
-            Glob.write.json(Shared.imdb.path.mismatched, mismatchedImdb)
+        // always run to sort this file
+        Glob.write.json(Shared.isaiDub.path.correctTitleNames, SortUtils.customSortObject(isaiDubDbCorrectTitleNames))
+
+        if (Object.keys(imdbMismatched).length) {
+            Glob.write.json(Shared.imdb.path.mismatched, imdbMismatched)
             console.log(chalk.red("Mismatched data found !!!\n"))
-            return mismatchedImdb
+
+            if (autoCorrectedTitlesCount) {
+                console.log(chalk.blue(`Auto corrected ${autoCorrectedTitlesCount} titles.\n`))
+            }
+
+            return imdbMismatched
         } else {
             Glob.delete(Shared.imdb.path.mismatched)
             console.log(chalk.blue("No mismatched data\n"))
             return null
+        }
+    }
+
+    function mergeMismatchedImdb({ forceRun = false } = {}) {
+        if (!Shared.args.mergeMismatch && !forceRun) return
+
+        console.log(chalk.blue("Merging manually reviewed mismatched database into IMDb database...\n"))
+
+        const imdb = Glob.get.json(Shared.imdb.path.db)
+        const imdbCache = Glob.get.json(Shared.imdb.path.cache)
+        const imdbMismatched = Glob.get.json(Shared.imdb.path.mismatched)
+        const imdbUnavailableTitles = Glob.get.json(Shared.imdb.path.unavailableTitles)
+
+        const isaiDubDbRemoveTitles = Glob.get.json(Shared.isaiDub.path.removeTitles)
+        const isaiDubDbCorrectTitleNames = Glob.get.json(Shared.isaiDub.path.correctTitleNames)
+
+        const imdbMismatchedCount = Object.keys(imdbMismatched).length
+
+        let duplicateCount = 0
+        let mergeCount = 0
+        for (const titleKey in imdbMismatched) {
+            const [name, year] = titleKey.split("|")
+            const [imdbMismatchedName, imdbMismatchedYear, imdbMismatchedId] = imdbMismatched[titleKey]
+            const isCached = imdbCache.hasOwnProperty(titleKey)
+
+            // handle false value
+            if (!imdbMismatchedId) {
+                if (imdbMismatchedId === "") {
+                    isaiDubDbRemoveTitles.push(titleKey)
+                } else {
+                    // if imdbId is null
+                    imdb[titleKey] = imdbMismatched[titleKey]
+                    if (isCached) imdbCache[titleKey] = imdbMismatched[titleKey]
+                    imdbUnavailableTitles.push(titleKey)
+                }
+
+                delete imdbMismatched[titleKey]
+                mergeCount++
+                continue
+            }
+
+            // check for duplicate
+            const titleKeysForImdbId = Object.entries(imdb)
+                .filter(([, value]) => value[2] === imdbMismatchedId)
+                .map(([key]) => key)
+            const isDuplicate = titleKeysForImdbId.length && (titleKeysForImdbId.length > 1 || titleKeysForImdbId[0] !== titleKey)
+            if (isDuplicate) {
+                console.log(chalk.yellow(`Found duplicate => ${titleKey}: ${imdbMismatched[titleKey]}`))
+                duplicateCount++
+                continue
+            }
+
+            imdb[titleKey] = imdbMismatched[titleKey]
+            if (isCached) imdbCache[titleKey] = imdbMismatched[titleKey]
+            if (!(name === imdbMismatchedName && year === imdbMismatchedYear)) {
+                isaiDubDbCorrectTitleNames[titleKey] = `${imdbMismatchedName}|${imdbMismatchedYear}`
+            }
+            delete imdbMismatched[titleKey]
+            mergeCount++
+        }
+
+        if (mergeCount) {
+            const setIsaiDubDbRemoveTitles = Array.from(new Set(isaiDubDbRemoveTitles))
+            const setImdbUnavailableTitles = Array.from(new Set(imdbUnavailableTitles))
+
+            Glob.write.json(Shared.imdb.path.db, SortUtils.customSortObject(imdb))
+            Glob.write.json(Shared.imdb.path.cache, SortUtils.customSortObject(imdbCache))
+            Glob.write.json(Shared.imdb.path.mismatched, imdbMismatched)
+            Glob.write.json(Shared.imdb.path.unavailableTitles, setImdbUnavailableTitles.sort(SortUtils.customSortArray))
+
+            Glob.write.json(Shared.isaiDub.path.removeTitles, setIsaiDubDbRemoveTitles.sort())
+            Glob.write.json(Shared.isaiDub.path.correctTitleNames, SortUtils.customSortObject(isaiDubDbCorrectTitleNames))
+
+            if (duplicateCount) console.log(chalk.yellow(`\nFound ${duplicateCount} duplicates while merging.`))
+            console.log(chalk.blue(`\nMerged ${mergeCount}/${imdbMismatchedCount} manually reviewed mismatched data into IMDb database.\n`))
         }
     }
 
@@ -164,6 +259,8 @@ const ImdbUtils = (() => {
 
         processImdb({ forceRun: true })
 
+        const mismatchedData = createMismatchedImdb({ forceRun: true })
+
         const isaiDubDb = Glob.get.json(Shared.isaiDub.path.db)
         const imdb = Glob.get.json(Shared.imdb.path.db)
 
@@ -171,8 +268,6 @@ const ImdbUtils = (() => {
         const imdbAddTitles = Glob.get.json(Shared.imdb.path.addTitles)
         const imdbUnavailableTitles = Glob.get.json(Shared.imdb.path.unavailableTitles)
         const isaiDubDbCorrectTitleNames = Glob.get.json(Shared.isaiDub.path.correctTitleNames)
-
-        const mismatchedData = createMismatchedImdb({ forceRun: true })
 
         let isCachedDbUpdated = false
 
@@ -193,9 +288,6 @@ const ImdbUtils = (() => {
 
                 if (name === imdbName && year === imdbYear) {
                     imdbCache[titleKey] = imdb[titleKey]
-                } else if (name.toLowerCase() === imdbName.toLowerCase() && year === imdbYear) {
-                    isaiDubDbCorrectTitleNames[titleKey] = `${imdbName}|${imdbYear}`
-                    imdbCache[titleKey] = imdb[titleKey]
                 }
 
                 console.log(chalk.green(`add: ${titleKey}`))
@@ -213,10 +305,16 @@ const ImdbUtils = (() => {
             }
         }
 
+        // adds titles that are manually added in public/imdb/addTitles.json
+        for (const titleKey in imdbAddTitles) {
+            const initImdbCacheLength = Object.keys(imdbCache).length
+            imdbCache[titleKey] = imdbAddTitles[titleKey]
+            if (initImdbCacheLength < Object.keys(imdbCache).length) isCachedDbUpdated = true
+        }
+
         if (isCachedDbUpdated) {
             // sorts updated IMDB cache and saves it
             Glob.write.json(Shared.imdb.path.cache, SortUtils.customSortObject(imdbCache))
-            Glob.write.json(Shared.isaiDub.path.correctTitleNames, SortUtils.customSortObject(isaiDubDbCorrectTitleNames))
             console.log(chalk.blue("\nIMDB cache updated\n"))
         } else {
             console.log(chalk.blue("No new data to update IMDB cache\n"))
@@ -246,6 +344,7 @@ const ImdbUtils = (() => {
             process: processImdb,
             update: updateImdb,
             createMismatched: createMismatchedImdb,
+            mergeMismatched: mergeMismatchedImdb,
         },
         cache: {
             update: updateImdbCache,

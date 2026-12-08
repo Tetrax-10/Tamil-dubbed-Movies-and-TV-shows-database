@@ -18,6 +18,7 @@
         "refetch-imdb": "node src/index.js -im -r",
         "update-imdb": "node src/index.js -im -u -db",
         "createMismatched-imdb": "node src/index.js -im -m",
+        "mergeMismatched-imdb": "node src/index.js -im -mm",
         "update-imdb-cache": "node src/index.js -im -u -c",
         "clear-imdb-list": "node src/index.js -im -cl -l",
         "upload-imdb-list": "node src/index.js -im -up -l",
@@ -35,13 +36,13 @@
     },
     "dependencies": {
         "@pinojs/json-colorizer": "^4.0.0",
-        "axios": "^1.6.2",
-        "chalk": "^5.3.0",
-        "cheerio": "^1.0.0-rc.12",
+        "axios": "^1.20.0",
+        "chalk": "^5.6.2",
+        "cheerio": "^1.2.0",
         "commander": "^11.1.0",
-        "dotenv": "^16.3.1",
+        "dotenv": "^16.6.1",
         "prettier": "^2.8.8",
-        "puppeteer": "^21.5.2"
+        "puppeteer": "^21.11.0"
     },
     "devDependencies": {
         "eslint": "^8.55.0",

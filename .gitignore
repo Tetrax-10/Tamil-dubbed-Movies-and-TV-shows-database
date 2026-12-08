@@ -2,5 +2,6 @@ dev
 .vscode
 node_modules
 scripts
+/out/user
 *.txt
 .env

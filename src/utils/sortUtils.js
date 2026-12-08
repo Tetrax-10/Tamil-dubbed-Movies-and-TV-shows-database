@@ -40,6 +40,7 @@ const SortUtils = (() => {
     }
 
     return {
+        customSortArray: customSortArray,
         customSortObject: customSortObject,
         customSortPublicFolder: customSortPublicFolder,
     }

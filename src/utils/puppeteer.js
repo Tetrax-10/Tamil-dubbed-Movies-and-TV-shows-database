@@ -11,7 +11,7 @@ const Puppeteer = (() => {
             browser = await puppeteer.launch({
                 headless: false,
                 executablePath: Shared.puppeteer.path.executable,
-                userDataDir: Shared.puppeteer.path.executable,
+                userDataDir: Shared.puppeteer.path.data,
                 defaultViewport: null,
                 args: ["--start-maximized"],
                 ignoreDefaultArgs: ["--disable-extensions"],

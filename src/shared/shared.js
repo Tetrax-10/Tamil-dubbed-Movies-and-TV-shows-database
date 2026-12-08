@@ -1,18 +1,16 @@
 import path from "path"
 
-const userProfilePath = process.env.USERPROFILE ?? process.env.HOMEPATH
-
 const Shared = {
     args: {}, // auto generated program arguments
     puppeteer: {
         path: {
             executable: "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
-            data: path.join(process.env.LOCALAPPDATA, "/Microsoft/Edge/User Data"),
+            data: path.join(process.env.LOCALAPPDATA, "/PuppeteerEdge"),
         },
     },
     isaiDub: {
         url: {
-            main: "https://isaidub.love/",
+            main: "https://isaidub.green/",
             sub: {
                 daily: "/movie/tamil-dubbed-movies-download",
                 yearly: (year) => `/tamil-${year}-dubbed-movies`,
@@ -20,7 +18,7 @@ const Shared = {
             },
         },
         selector: {
-            titleName: "body > div > .f > a",
+            titleName: "body > div > .folder > a",
             pageNum: "body .pagination a[title*='Page ']",
         },
         path: {
@@ -30,7 +28,7 @@ const Shared = {
             db: "./out/isaiDub/db.json",
             correctTitleNames: "./public/isaiDub/correctTitleNames.json",
             removeTitles: "./public/isaiDub/removeTitles.json",
-            duplicateTitle: path.join(userProfilePath, "Desktop/TDMTDB", "IsaiDub Duplicate Titles.json"),
+            duplicateTitle: "./out/user/IsaiDub Duplicate Titles.json",
             raw: {
                 daily: "./out/isaiDub/raw/dailyDb.json",
                 yearly: "./out/isaiDub/raw/yearlyDb.json",
@@ -42,7 +40,7 @@ const Shared = {
     imdb: {
         selector: {
             titleName: "section[data-testid='find-results-section-title'] div.ipc-title--title >  a[href*='/title/tt']",
-            year: "section[data-testid='find-results-section-title'] div.cli-title-metadata > span:first-child",
+            year: "section[data-testid='find-results-section-title'] div.cli-title-metadata > ul > li:first-child",
             list: {
                 firstTitleElement: "section.ipc-page-section div.ipc-title--title >  a[href*='/title/tt'] > h3",
                 positionInput: "input.element-position-input",
@@ -55,13 +53,13 @@ const Shared = {
         path: {
             folder: "./out/imdb",
             db: "./out/imdb/db.json",
-            mismatched: path.join(userProfilePath, "Desktop/TDMTDB", "IMDB Mismatched Titles.json"),
+            mismatched: "./out/user/IMDB Mismatched Titles.json",
             addTitles: "./public/imdb/addTitles.json",
             unavailableTitles: "./public/imdb/unavailableTitles.json",
             cache: "./public/imdb/cache.json",
             listIdCache: "./public/imdb/listIdCache.json",
             csv: "./out/imdb/imdbOrLetterboxdList.csv",
-            duplicateTitle: path.join(userProfilePath, "Desktop/TDMTDB", "IMDB Duplicate Titles.json"),
+            duplicateTitle: "./out/user/IMDB Duplicate Titles.json",
         },
         listId: "ls523475654",
     },
@@ -70,7 +68,7 @@ const Shared = {
             folder: "./out/tmdb",
             db: "./out/tmdb/db.json",
             cache: "./public/tmdb/cache.json",
-            unavailableTitles: path.join(userProfilePath, "Desktop/TDMTDB", "TMDB Unavailable Titles.json"),
+            unavailableTitles: "./out/user/TMDB Unavailable Titles.json",
         },
         listId: "8301936",
     },
