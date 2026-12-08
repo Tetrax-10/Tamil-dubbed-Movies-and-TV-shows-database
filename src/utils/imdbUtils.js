@@ -297,7 +297,7 @@ const ImdbUtils = (() => {
 
         // removes titles that are not present in isaiDubDb
         for (const titleKey in imdbCache) {
-            if (!isaiDubDb.includes(titleKey)) {
+            if (!isaiDubDb.includes(titleKey) && !imdbAddTitles.hasOwnProperty(titleKey)) {
                 delete imdbCache[titleKey]
 
                 console.log(chalk.red(`remove: ${titleKey}`))
