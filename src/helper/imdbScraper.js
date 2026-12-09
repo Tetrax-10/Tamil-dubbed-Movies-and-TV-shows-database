@@ -45,7 +45,7 @@ const ImdbScraper = (() => {
 
             try {
                 await page.goto(`https://www.imdb.com/find/?s=tt&q=${encodeURIComponent(name)}${year ? `${encodeURIComponent(" " + year)}` : ""}`)
-                await page.waitForSelector(Shared.imdb.selector.titleName, { timeout: 5000 })
+                await page.waitForSelector(Shared.imdb.selector.titleName, { timeout: 10000 })
                 const imdbScrapeData = await page.evaluate((Shared) => {
                     const titleNameElement = document.querySelector(Shared.imdb.selector.titleName)
                     const titleYearElement = document.querySelector(Shared.imdb.selector.year)

@@ -116,3 +116,7 @@ npm run createCsv-imdb
 1. Export your IMDb list as a CSV file.
 2. Delete the old titles from your Letterboxd list.
 3. Import the downloaded CSV into Letterboxd.
+
+## 10. Cleanup
+
+1. Delete all JSON files inside `./out/user/` folder.
