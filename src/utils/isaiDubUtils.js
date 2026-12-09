@@ -59,14 +59,25 @@ const IsaiDubUtils = (() => {
         if (!(Shared.args.process && Shared.args.database) && !forceRun) return
 
         console.log(chalk.blue("Processing concated IsaiDub database"))
+
         const isaiDubDbRemoveTitles = Glob.get.json(Shared.isaiDub.path.removeTitles)
+        const isaiDubDbCorrectTitleNames = Glob.get.json(Shared.isaiDub.path.correctTitleNames)
 
         // converts all titles into required formats like "title name|2023"
         const formattedConcatedTitles = Glob.get.json(Shared.isaiDub.path.raw.concatedDb).map((title) => parseTitleString(title))
         // filters if name = null and removes titles present in isaiDubDbRemoveTitles.json
         const filteredTitles = Array.from(new Set(formattedConcatedTitles.filter((title) => title.split("|")[0] !== "null" && !isaiDubDbRemoveTitles.includes(title))))
 
+        // filters titles that are not present in IsaiDub database
+        const isaiDubDbCorrectTitleNamesFiltered = {}
+        for (const title of filteredTitles) {
+            if (isaiDubDbCorrectTitleNames.hasOwnProperty(title)) {
+                isaiDubDbCorrectTitleNamesFiltered[title] = isaiDubDbCorrectTitleNames[title]
+            }
+        }
+
         Glob.write.json(Shared.isaiDub.path.db, filteredTitles)
+        Glob.write.json(Shared.isaiDub.path.correctTitleNames, isaiDubDbCorrectTitleNamesFiltered)
 
         console.log(chalk.blue("Done\n"))
     }
