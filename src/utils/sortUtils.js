@@ -1,3 +1,4 @@
+import chalk from "chalk"
 import Shared from "../shared/shared.js"
 import Glob from "./glob.js"
 
@@ -37,6 +38,8 @@ const SortUtils = (() => {
         Glob.write.json(Shared.imdb.path.addTitles, Object.fromEntries(Object.entries(imdbAddTitles).sort()))
         Glob.write.json(Shared.imdb.path.cache, customSortObject(imdbCache))
         Glob.write.json(Shared.imdb.path.unavailableTitles, imdbUnavailableTitles.sort(customSortArray))
+
+        console.log(chalk.blue("Public folder sorted.\n"))
     }
 
     return {
