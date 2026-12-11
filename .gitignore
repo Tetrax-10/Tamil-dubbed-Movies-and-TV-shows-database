@@ -5,3 +5,4 @@ scripts
 /out/user
 *.txt
 .env
+misc
