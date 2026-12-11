@@ -62,7 +62,15 @@ npm run update-imdb-cache
     npm run update-imdb-cache
     ```
 
-## 4. Remove Unwanted Titles (Optional)
+## 4. Resolve IMDB Duplicate Titles
+
+1. Just follow [Resolve IMDb Mismatched Titles](#3-resolve-imdb-mismatched-titles) instructions but instead of running `npm run mergeMismatched-imdb`. Run:
+
+    ```
+    npm run mergeDuplicate-imdb
+    ```
+
+## 5. Remove Unwanted Titles (Optional)
 
 If you need to remove duplicate titles or unwanted content (e.g. Indian content, episodes, etc.):
 
@@ -76,7 +84,7 @@ npm run process-isaiDub
 npm run update-imdb-cache
 ```
 
-## 5. Edit Cached Movie Information (Optional)
+## 6. Edit Cached Movie Information (Optional)
 
 If you want to modify the IMDb ID, movie name, or release year of an already-cached movie:
 
@@ -89,7 +97,7 @@ Then run:
 npm run process-imdb
 ```
 
-## 6. Sort the Public Folder
+## 7. Sort the Public Folder
 
 Run:
 
@@ -97,7 +105,7 @@ Run:
 npm run sort-public-folder
 ```
 
-## 7. Generate the IMDb CSV
+## 8. Generate the IMDb CSV
 
 Run:
 
@@ -105,18 +113,18 @@ Run:
 npm run createCsv-imdb
 ```
 
-## 8. Import into IMDb List Importer
+## 9. Import into IMDb List Importer
 
 1. Copy the latest generated CSV data.
 2. Paste it into the [IMDb List Importer userscript](https://greasyfork.org/en/scripts/23584-imdb-list-importer).
 3. Select **Insert in the Beginning**.
 
-## 9. Update Letterboxd
+## 10. Update Letterboxd
 
 1. Export your IMDb list as a CSV file.
 2. Delete the old titles from your Letterboxd list.
 3. Import the downloaded CSV into Letterboxd.
 
-## 10. Cleanup
+## 11. Cleanup
 
 1. Delete all JSON files inside `./out/user/` folder.

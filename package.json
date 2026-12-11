@@ -19,6 +19,7 @@
         "update-imdb": "node src/index.js -im -u -db",
         "createMismatched-imdb": "node src/index.js -im -m",
         "mergeMismatched-imdb": "node src/index.js -im -mm",
+        "mergeDuplicate-imdb": "node src/index.js -im -md",
         "update-imdb-cache": "node src/index.js -im -u -c",
         "clear-imdb-list": "node src/index.js -im -cl -l",
         "upload-imdb-list": "node src/index.js -im -up -l",

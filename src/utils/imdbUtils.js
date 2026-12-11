@@ -179,61 +179,64 @@ const ImdbUtils = (() => {
         }
     }
 
-    function mergeMismatchedImdb({ forceRun = false } = {}) {
-        if (!Shared.args.mergeMismatch && !forceRun) return
+    function mergeAfterManualReviewImdb() {
+        if (!(Shared.args.mergeMismatch || Shared.args.mergeDuplicate)) return
 
-        console.log(chalk.blue("Merging manually reviewed mismatched database into IMDb database...\n"))
+        const mode = Shared.args.mergeMismatch ? "mismatched" : "duplicate"
+        const filePath = mode === "mismatched" ? Shared.imdb.path.mismatched : Shared.imdb.path.duplicateTitle
+
+        console.log(chalk.blue(`Merging manually reviewed ${mode} database into IMDb database...\n`))
 
         const imdb = Glob.get.json(Shared.imdb.path.db)
         const imdbCache = Glob.get.json(Shared.imdb.path.cache)
-        const imdbMismatched = Glob.get.json(Shared.imdb.path.mismatched)
+        const imdbManuallyReviewedDb = Glob.get.json(filePath)
         const imdbUnavailableTitles = Glob.get.json(Shared.imdb.path.unavailableTitles)
 
         const isaiDubDbRemoveTitles = Glob.get.json(Shared.isaiDub.path.removeTitles)
         const isaiDubDbCorrectTitleNames = Glob.get.json(Shared.isaiDub.path.correctTitleNames)
 
-        const imdbMismatchedCount = Object.keys(imdbMismatched).length
+        const imdbManuallyReviewedCount = Object.keys(imdbManuallyReviewedDb).length
 
         let duplicateCount = 0
         let mergeCount = 0
-        for (const titleKey in imdbMismatched) {
+        for (const titleKey in imdbManuallyReviewedDb) {
             const [name, year] = titleKey.split("|")
-            const [imdbMismatchedName, imdbMismatchedYear, imdbMismatchedId] = imdbMismatched[titleKey]
+            const [imdbManuallyReviewedName, imdbManuallyReviewedYear, imdbManuallyReviewedId] = imdbManuallyReviewedDb[titleKey]
             const isCached = imdbCache.hasOwnProperty(titleKey)
 
             // handle false value
-            if (!imdbMismatchedId) {
-                if (imdbMismatchedId === "") {
+            if (!imdbManuallyReviewedId) {
+                if (imdbManuallyReviewedId === "") {
                     isaiDubDbRemoveTitles.push(titleKey)
                 } else {
                     // if imdbId is null
-                    imdb[titleKey] = imdbMismatched[titleKey]
-                    if (isCached) imdbCache[titleKey] = imdbMismatched[titleKey]
+                    imdb[titleKey] = imdbManuallyReviewedDb[titleKey]
+                    if (isCached) imdbCache[titleKey] = imdbManuallyReviewedDb[titleKey]
                     imdbUnavailableTitles.push(titleKey)
                 }
 
-                delete imdbMismatched[titleKey]
+                delete imdbManuallyReviewedDb[titleKey]
                 mergeCount++
                 continue
             }
 
             // check for duplicate
             const titleKeysForImdbId = Object.entries(imdb)
-                .filter(([, value]) => value[2] === imdbMismatchedId)
+                .filter(([, value]) => value[2] === imdbManuallyReviewedId)
                 .map(([key]) => key)
             const isDuplicate = titleKeysForImdbId.length && (titleKeysForImdbId.length > 1 || titleKeysForImdbId[0] !== titleKey)
             if (isDuplicate) {
-                console.log(chalk.yellow(`Found duplicate => ${titleKey}: ${imdbMismatched[titleKey]}`))
+                console.log(chalk.yellow(`Found duplicate => ${titleKey}: ${imdbManuallyReviewedDb[titleKey]}`))
                 duplicateCount++
                 continue
             }
 
-            imdb[titleKey] = imdbMismatched[titleKey]
-            if (isCached) imdbCache[titleKey] = imdbMismatched[titleKey]
-            if (!(name === imdbMismatchedName && year === imdbMismatchedYear)) {
-                isaiDubDbCorrectTitleNames[titleKey] = `${imdbMismatchedName}|${imdbMismatchedYear}`
+            imdb[titleKey] = imdbManuallyReviewedDb[titleKey]
+            if (isCached) imdbCache[titleKey] = imdbManuallyReviewedDb[titleKey]
+            if (!(name === imdbManuallyReviewedName && year === imdbManuallyReviewedYear)) {
+                isaiDubDbCorrectTitleNames[titleKey] = `${imdbManuallyReviewedName}|${imdbManuallyReviewedYear}`
             }
-            delete imdbMismatched[titleKey]
+            delete imdbManuallyReviewedDb[titleKey]
             mergeCount++
         }
 
@@ -243,14 +246,18 @@ const ImdbUtils = (() => {
 
             Glob.write.json(Shared.imdb.path.db, SortUtils.customSortObject(imdb))
             Glob.write.json(Shared.imdb.path.cache, SortUtils.customSortObject(imdbCache))
-            Glob.write.json(Shared.imdb.path.mismatched, imdbMismatched)
+            if (Object.keys(imdbManuallyReviewedDb).length) {
+                Glob.write.json(filePath, imdbManuallyReviewedDb)
+            } else {
+                Glob.delete(filePath)
+            }
             Glob.write.json(Shared.imdb.path.unavailableTitles, setImdbUnavailableTitles.sort(SortUtils.customSortArray))
 
             Glob.write.json(Shared.isaiDub.path.removeTitles, setIsaiDubDbRemoveTitles.sort())
             Glob.write.json(Shared.isaiDub.path.correctTitleNames, SortUtils.customSortObject(isaiDubDbCorrectTitleNames))
 
             if (duplicateCount) console.log(chalk.yellow(`\nFound ${duplicateCount} duplicates while merging.`))
-            console.log(chalk.blue(`\nMerged ${mergeCount}/${imdbMismatchedCount} manually reviewed mismatched data into IMDb database.\n`))
+            console.log(chalk.blue(`\nMerged ${mergeCount}/${imdbManuallyReviewedCount} manually reviewed ${mode} data into IMDb database.\n`))
         }
     }
 
@@ -344,7 +351,7 @@ const ImdbUtils = (() => {
             process: processImdb,
             update: updateImdb,
             createMismatched: createMismatchedImdb,
-            mergeMismatched: mergeMismatchedImdb,
+            mergeAfterManualReviewImdb: mergeAfterManualReviewImdb,
         },
         cache: {
             update: updateImdbCache,
