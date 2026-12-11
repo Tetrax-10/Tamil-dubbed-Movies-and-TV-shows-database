@@ -39,7 +39,7 @@ program
     .option("-mm, --mergeMismatch", "Merges IMDB mismatched database after manual review into IMDb database")
     .option("-md, --mergeDuplicate", "Merges IMDB duplicate database after manual review into IMDb database")
     .option("-sy, --sync", "Syncs IMDB list with local cache")
-    .option("-csv, --csv", "Creates CSV file that can be used to import all tamil dubbed titles in IMDB and Letterboxd list")
+    .option("-csv, --csv", "Creates CSV file that can be used to import all tamil dubbed titles in IMDB list")
 
     // misc
     .option("-s, --sort", "Sorts files inside public folder")

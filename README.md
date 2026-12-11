@@ -113,18 +113,61 @@ Run:
 npm run createCsv-imdb
 ```
 
-## 9. Import into IMDb List Importer
+## 9. Import CSV Data into IMDb
 
-1. Copy the latest generated CSV data.
-2. Paste it into the [IMDb List Importer userscript](https://greasyfork.org/en/scripts/23584-imdb-list-importer).
-3. Select **Insert in the Beginning**.
+Choose the import method based on how you want to update your IMDb list.
 
-## 10. Update Letterboxd
+### Import Methods
 
-1. Export your IMDb list as a CSV file.
-2. Delete the old titles from your Letterboxd list.
-3. Import the downloaded CSV into Letterboxd.
+| Scenario                                                 | What to do                                                                | Select Import Option on the userscript |
+| -------------------------------------------------------- | ------------------------------------------------------------------------- | -------------------------------------- |
+| **Full update (drastic changes in no particular order)** | Clear the existing list and import the entire `./out/user/imdb.csv` file. | Insert in the Beginning                |
+| **Add only latest dubbed titles**                        | Copy only the latest titles from the top of `imdb.csv`.                   | Insert in the Beginning                |
+| **Insert titles at a specific position**                 | Import the new title(s) and specify where they should appear.             | Insert in Other Position               |
 
-## 11. Cleanup
+### While Inserting Titles at a Specific Position
 
-1. Delete all JSON files inside `./out/user/` folder.
+For example, suppose your IMDb list currently looks like this:
+
+**Before:**
+
+```csv
+position,Const
+99,tt0277555
+100,tt1057500
+101,tt37267166
+102,tt21254710
+103,tt34383465
+104,tt30850718
+```
+
+You want to insert `tt36823912` at position **102**.
+
+1. Enter the following in the userscript's text field:
+
+```text
+Const
+tt36823912
+```
+
+2. Select **Insert in Other Position**.
+3. Enter `102` as the target position.
+4. Start the import.
+
+**Result:**
+
+| Position | IMDb ID              |
+| -------: | -------------------- |
+|      101 | tt37267166           |
+|  **102** | **tt36823912 (New)** |
+|      103 | tt21254710           |
+|      104 | tt34383465           |
+|      105 | tt30850718           |
+
+All existing titles from position 102 onward will automatically shift down by one position.
+
+**Tip:** To easily find a title's position in `imdb.csv`, remove the first line (`Const`) and open the file in VS Code. The editor's line numbers will then match the corresponding title positions.
+
+## 10. Cleanup
+
+1. Delete all files inside `./out/user/` folder.

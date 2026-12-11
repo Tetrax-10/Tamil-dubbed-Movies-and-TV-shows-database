@@ -58,7 +58,7 @@ const Shared = {
             unavailableTitles: "./public/imdb/unavailableTitles.json",
             cache: "./public/imdb/cache.json",
             listIdCache: "./public/imdb/listIdCache.json",
-            csv: "./out/user/imdbOrLetterboxdList.csv",
+            csv: "./out/user/imdb.csv",
             duplicateTitle: "./out/user/IMDB Duplicate Titles.json",
         },
         listId: "ls523475654",
