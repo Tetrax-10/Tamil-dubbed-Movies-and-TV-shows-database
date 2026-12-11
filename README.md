@@ -115,7 +115,8 @@ npm run createCsv-imdb
 
 ## 9. Import CSV Data into IMDb
 
-Choose the import method based on how you want to update your IMDb list.
+1. Install [IMDB List Importer](https://greasyfork.org/en/scripts/610335-imdb-list-importer) userscript.
+2. Choose the import method based on how you want to update your IMDb list.
 
 ### Import Methods
 
