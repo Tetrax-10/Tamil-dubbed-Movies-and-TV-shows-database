@@ -7,7 +7,7 @@ A automated script that extracts Tamil dubbed Movies and TV shows information fr
 ### This database is available as list in [IMDb](https://www.imdb.com/list/ls523475654/), [TMDB](https://www.themoviedb.org/list/8301936), [Letterboxd](https://letterboxd.com/raghavan_rave/list/all-tamil-dubbed-movies-and-tv-shows/)
 
 > [!IMPORTANT]
-> IMDb list contains all the titles and frequently updated, TMDB list lacks ~1.35% of the titles, Letterboxd list lacks ~1.02% of the titles which are mostly TV shows.
+> IMDb list contains all the titles and frequently updated, TMDB list lacks ~1.35% of the titles, Letterboxd list lacks ~1.87% of the titles which are mostly TV shows.
 
 </br>
 
@@ -27,7 +27,7 @@ npm run update-imdb
 npm run update-imdb-cache
 ```
 
-## 3. Resolve IMDb Mismatched Titles
+## 3. Resolve IMDb Mismatched Titles (If any present)
 
 1. Check `out/user/IMDB Mismatched Titles.json` for the latest mismatches.
 2. If mismatches are found, edit the file accordingly.
@@ -62,7 +62,7 @@ npm run update-imdb-cache
     npm run update-imdb-cache
     ```
 
-## 4. Resolve IMDB Duplicate Titles
+## 4. Resolve IMDB Duplicate Titles (If any present)
 
 1. Just follow [Resolve IMDb Mismatched Titles](#3-resolve-imdb-mismatched-titles) instructions but instead of running `npm run mergeMismatched-imdb`. Run:
 
