@@ -238,7 +238,7 @@ const ImdbUtils = (() => {
         const isaiDubDbCorrectTitleNames = Glob.get.json(Shared.isaiDub.path.correctTitleNames)
 
         const imdbManuallyReviewedCount = Object.keys(imdbManuallyReviewedDb || {}).length
-        if (imdbManuallyReviewedCount) {
+        if (!imdbManuallyReviewedCount) {
             console.log(chalk.red(`${filePath} is empty.`))
             return
         }
