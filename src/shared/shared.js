@@ -58,15 +58,6 @@ const Shared = {
         },
         listId: "ls523475654",
     },
-    tmdb: {
-        path: {
-            folder: "./out/tmdb",
-            db: "./out/tmdb/db.json",
-            cache: "./public/tmdb/cache.json",
-            unavailableTitles: "./out/user/TMDB Unavailable Titles.json",
-        },
-        listId: "8301936",
-    },
 }
 
 export default Shared

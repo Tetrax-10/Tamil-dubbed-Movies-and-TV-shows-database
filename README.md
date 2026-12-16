@@ -1,6 +1,6 @@
 # Tamil dubbed Movies and TV shows database
 
-A automated script that extracts Tamil dubbed Movies and TV shows information from IsaiDub website.
+A script that extracts Tamil dubbed Movies and TV show names from isaiDub website and creates a IMDb csv which can be imported into any supported platforms.
 
 </br>
 

@@ -5,8 +5,6 @@ import IsaiDubScraper from "./helper/isaiDubScraper.js"
 import IsaiDubUtils from "./utils/isaiDubUtils.js"
 import ImdbScraper from "./helper/imdbScraper.js"
 import ImdbUtils from "./utils/imdbUtils.js"
-import TmdbHelper from "./helper/tmdbApiHelper.js"
-import TmdbUtils from "./utils/tmdbUtils.js"
 import SortUtils from "./utils/sortUtils.js"
 
 // makes this program a cli (command line interface)
@@ -14,17 +12,16 @@ program
     // sources
     .option("--is, --isaiDub", "Activates IsaiDub functions")
     .option("--im, --imdb", "Activates IMDB functions")
-    .option("--tm, --tmdb", "Activates TMDB functions")
 
     // common functions for all sources
     .option("-e, --extract", "Extracts respective source's data from online")
     .option("--db, --database", "Activates respective source's database functions")
     .option("-p, --process", "Used with --database to process respective source's database")
-    .option("--up, --upload", "Uploads respective source's cache as Lists (fresh upload)(IMDB/TMDB)")
-    .option("-c, --cache", "Activates cache functions for IMDB and TMDB")
+    .option("--up, --upload", "Uploads respective source's cache as Lists (fresh upload)(IMDB)")
+    .option("-c, --cache", "Activates cache functions for IMDB")
     .option("-u, --update", "Activates update functions")
-    .option("-l, --list", "Triggers IMDB's and TMDB's list functions")
-    .option("--cl, --clear", "Clears respective source's list (IMDB/TMDB)")
+    .option("-l, --list", "Triggers IMDB's list functions")
+    .option("--cl, --clear", "Clears respective source's list (IMDB)")
 
     // IsaiDub specific functions
     .option("-d, --dailyUpdate", "Used with --extract and --isaiDub to scrape titles from daily updates page")
@@ -44,7 +41,6 @@ program
 
     // misc
     .option("-s, --sort", "Sorts files inside public folder")
-    .option("--sc, --scheduler", "Tells program is runned by a scheduler")
 
     .parse(process.argv)
 
@@ -77,16 +73,6 @@ if (process.argv.length <= 2) {
         await ImdbScraper.list.upload()
         await ImdbScraper.list.update()
         await ImdbScraper.list.sync()
-    }
-
-    if (Shared.args.tmdb) {
-        await TmdbHelper.fetch.db()
-        TmdbUtils.processDb()
-        await TmdbUtils.updateDb()
-        TmdbUtils.updateCache()
-        await TmdbHelper.list.clear()
-        await TmdbHelper.list.freshUpload()
-        await TmdbHelper.list.update()
     }
 
     SortUtils.customSortPublicFolder()

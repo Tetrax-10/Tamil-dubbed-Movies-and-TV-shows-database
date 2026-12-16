@@ -1,6 +1,6 @@
 {
     "name": "tamil-dubbed-movies-tv-shows-database",
-    "description": "This is automated script that extracts Tamil dubbed Movies and TV shows from external sources and add it to my IMDB/TMDB list",
+    "description": "Script that extracts Tamil dubbed Movies and TV show names from isaiDub website and creates a IMDB CSV which can be imported into any supported platforms",
     "author": "Tetrax-10",
     "license": "MIT",
     "main": "src/index.js",
@@ -27,13 +27,6 @@
         "update-imdb-list": "node src/index.js --im -u -l",
         "sync-imdb-list": "node src/index.js --im --sy -l",
         "createCsv-imdb": "node src/index.js --im --csv",
-        "extract-tmdb": "node src/index.js --tm -e",
-        "process-tmdb": "node src/index.js --tm -p --db",
-        "update-tmdb": "node src/index.js --tm -u --db",
-        "update-tmdb-cache": "node src/index.js --tm -u -c",
-        "clear-tmdb-list": "node src/index.js --tm --cl -l",
-        "upload-tmdb-list": "node src/index.js --tm --up -l",
-        "update-tmdb-list": "node src/index.js --tm -u -l",
         "sort-public-folder": "node src/index.js -s"
     },
     "dependencies": {
