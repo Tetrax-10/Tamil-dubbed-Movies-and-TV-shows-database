@@ -12,38 +12,39 @@ import SortUtils from "./utils/sortUtils.js"
 // makes this program a cli (command line interface)
 program
     // sources
-    .option("-is, --isaiDub", "Activates IsaiDub functions")
-    .option("-im, --imdb", "Activates IMDB functions")
-    .option("-tm, --tmdb", "Activates TMDB functions")
+    .option("--is, --isaiDub", "Activates IsaiDub functions")
+    .option("--im, --imdb", "Activates IMDB functions")
+    .option("--tm, --tmdb", "Activates TMDB functions")
 
     // common functions for all sources
     .option("-e, --extract", "Extracts respective source's data from online")
-    .option("-db, --database", "Activates respective source's database functions")
+    .option("--db, --database", "Activates respective source's database functions")
     .option("-p, --process", "Used with --database to process respective source's database")
-    .option("-up, --upload", "Uploads respective source's cache as Lists (fresh upload)(IMDB/TMDB)")
+    .option("--up, --upload", "Uploads respective source's cache as Lists (fresh upload)(IMDB/TMDB)")
     .option("-c, --cache", "Activates cache functions for IMDB and TMDB")
     .option("-u, --update", "Activates update functions")
     .option("-l, --list", "Triggers IMDB's and TMDB's list functions")
-    .option("-cl, --clear", "Clears respective source's list (IMDB/TMDB)")
+    .option("--cl, --clear", "Clears respective source's list (IMDB/TMDB)")
 
     // IsaiDub specific functions
     .option("-d, --dailyUpdate", "Used with --extract and --isaiDub to scrape titles from daily updates page")
     .option("-y, --yearly", "Used with --extract and --isaiDub to scrape titles in yearly basis")
-    .option("-al, --alphabetical", "Used with --extract and --isaiDub to scrape titles alphabetically")
+    .option("--al, --alphabetical", "Used with --extract and --isaiDub to scrape titles alphabetically")
     .option("-a, --all", "Used with --extract and --isaiDub to scrape all titles (dailyUpdate,yearly,alphabetical)")
-    .option("-co, --concat", "Concats all IsaiDub database to a single database")
+    .option("--co, --concat", "Concats all IsaiDub database to a single database")
 
     // IMDB specific functions
     .option("-r, --refetch", "Refetches unavailable IMDB titles which failed while extracting")
+    .option("--dp, --duplicate", "Creates IMDB duplicate database for manual review")
     .option("-m, --mismatch", "Creates IMDB mismatched database for manual review")
-    .option("-mm, --mergeMismatch", "Merges IMDB mismatched database after manual review into IMDb database")
-    .option("-md, --mergeDuplicate", "Merges IMDB duplicate database after manual review into IMDb database")
-    .option("-sy, --sync", "Syncs IMDB list with local cache")
-    .option("-csv, --csv", "Creates CSV file that can be used to import all tamil dubbed titles in IMDB list")
+    .option("--mm, --mergeMismatch", "Merges IMDB mismatched database after manual review into IMDb database")
+    .option("--md, --mergeDuplicate", "Merges IMDB duplicate database after manual review into IMDb database")
+    .option("--sy, --sync", "Syncs IMDB list with local cache")
+    .option("--csv, --csv", "Creates CSV file that can be used to import all tamil dubbed titles in IMDB list")
 
     // misc
     .option("-s, --sort", "Sorts files inside public folder")
-    .option("-sc, --scheduler", "Tells program is runned by a scheduler")
+    .option("--sc, --scheduler", "Tells program is runned by a scheduler")
 
     .parse(process.argv)
 
@@ -67,6 +68,7 @@ if (process.argv.length <= 2) {
         ImdbUtils.db.process()
         await ImdbUtils.misc.reScrapeUnavailableTitles()
         await ImdbUtils.db.update()
+        ImdbUtils.db.createDuplicatesDB()
         ImdbUtils.db.createMismatched()
         ImdbUtils.db.mergeAfterManualReviewImdb()
         ImdbUtils.cache.update()

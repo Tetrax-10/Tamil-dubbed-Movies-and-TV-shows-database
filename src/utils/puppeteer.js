@@ -1,7 +1,5 @@
-import puppeteer from "puppeteer-core"
+import puppeteer from "puppeteer"
 import chalk from "chalk"
-
-import Shared from "../shared/shared.js"
 
 const Puppeteer = (() => {
     let browser, page
@@ -10,8 +8,6 @@ const Puppeteer = (() => {
         try {
             browser = await puppeteer.launch({
                 headless: false,
-                executablePath: Shared.puppeteer.path.executable,
-                userDataDir: Shared.puppeteer.path.data,
                 defaultViewport: null,
                 args: ["--start-maximized"],
                 ignoreDefaultArgs: ["--disable-extensions"],

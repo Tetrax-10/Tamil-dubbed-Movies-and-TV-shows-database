@@ -5,8 +5,19 @@ import prettier from "prettier"
 const Glob = (() => {
     const prettierConfig = getJsonObject("./.prettierrc.json")
 
+    function fsExists(paths) {
+        if (typeof paths === "object") {
+            const availablePaths = []
+            for (const pathName of paths) {
+                if (fs.existsSync(pathName)) availablePaths.push(pathName)
+            }
+            return availablePaths
+        }
+        return fs.existsSync(paths)
+    }
+
     function createFolder(folderPath) {
-        if (!fs.existsSync(folderPath)) {
+        if (!fsExists(folderPath)) {
             fs.mkdirSync(folderPath, { recursive: true })
         }
     }
@@ -68,6 +79,7 @@ const Glob = (() => {
             file: writeFile,
             json: writeJSON,
         },
+        exists: fsExists,
         delete: deleteFile,
         formatJson: formatJson,
     }

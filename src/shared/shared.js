@@ -2,12 +2,6 @@ import path from "path"
 
 const Shared = {
     args: {}, // auto generated program arguments
-    puppeteer: {
-        path: {
-            executable: "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
-            data: path.join(process.env.LOCALAPPDATA, "/PuppeteerEdge"),
-        },
-    },
     isaiDub: {
         url: {
             main: "https://isaidub.green/",

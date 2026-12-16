@@ -49,6 +49,7 @@ npm run update-imdb-cache
     npm run mergeMismatched-imdb
     npm run process-isaiDub
     npm run process-imdb
+    npm run createDuplicatesDB-imdb
     npm run createMismatched-imdb
     ```
 

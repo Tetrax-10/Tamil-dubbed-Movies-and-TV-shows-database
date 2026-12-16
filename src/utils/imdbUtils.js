@@ -117,6 +117,44 @@ const ImdbUtils = (() => {
         }
     }
 
+    function createImdbDuplicatesDB({ forceRun = false } = {}) {
+        if (!Shared.args.duplicate && !forceRun) return
+
+        console.log(chalk.blue("Checking for duplicates in Imdb data...\n"))
+
+        const imdb = Glob.get.json(Shared.imdb.path.db)
+
+        const lastIndex = new Map()
+        const duplicates = {}
+
+        Object.entries(imdb).forEach(([key, value]) => {
+            const id = value[2]
+
+            if (lastIndex.has(id)) {
+                duplicates[lastIndex.get(id)] = imdb[lastIndex.get(id)]
+                duplicates[key] = value
+            }
+
+            lastIndex.set(id, key)
+        })
+
+        for (const [titleKey, value] of Object.entries(duplicates)) {
+            if (value[2] === null || lastIndex.get(value[2]) === titleKey) {
+                delete duplicates[titleKey]
+            }
+        }
+
+        if (Object.keys(duplicates).length) {
+            Glob.write.json(Shared.imdb.path.duplicateTitle, duplicates)
+            console.log(chalk.red("\nDuplicates data found !!!"))
+            return duplicates
+        } else {
+            Glob.delete(Shared.imdb.path.duplicateTitle)
+            console.log(chalk.blue("No duplicates data\n"))
+            return null
+        }
+    }
+
     function createMismatchedImdb({ forceRun = false } = {}) {
         if (!Shared.args.mismatch && !forceRun) return
 
@@ -185,6 +223,10 @@ const ImdbUtils = (() => {
         const mode = Shared.args.mergeMismatch ? "mismatched" : "duplicate"
         const filePath = mode === "mismatched" ? Shared.imdb.path.mismatched : Shared.imdb.path.duplicateTitle
 
+        if (!Glob.exists(filePath)) {
+            console.log(chalk.blue(`${mode} database not found.`))
+            return
+        }
         console.log(chalk.blue(`Merging manually reviewed ${mode} database into IMDb database...\n`))
 
         const imdb = Glob.get.json(Shared.imdb.path.db)
@@ -195,7 +237,11 @@ const ImdbUtils = (() => {
         const isaiDubDbRemoveTitles = Glob.get.json(Shared.isaiDub.path.removeTitles)
         const isaiDubDbCorrectTitleNames = Glob.get.json(Shared.isaiDub.path.correctTitleNames)
 
-        const imdbManuallyReviewedCount = Object.keys(imdbManuallyReviewedDb).length
+        const imdbManuallyReviewedCount = Object.keys(imdbManuallyReviewedDb || {}).length
+        if (imdbManuallyReviewedCount) {
+            console.log(chalk.red(`${filePath} is empty.`))
+            return
+        }
 
         let duplicateCount = 0
         let mergeCount = 0
@@ -350,6 +396,7 @@ const ImdbUtils = (() => {
         db: {
             process: processImdb,
             update: updateImdb,
+            createDuplicatesDB: createImdbDuplicatesDB,
             createMismatched: createMismatchedImdb,
             mergeAfterManualReviewImdb: mergeAfterManualReviewImdb,
         },

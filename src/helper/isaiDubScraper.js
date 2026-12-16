@@ -4,11 +4,8 @@ import * as cheerio from "cheerio"
 
 import Shared from "../shared/shared.js"
 import Glob from "../utils/glob.js"
-import LoggerUtils from "../utils/loggerUtils.js"
 
 const IsaiDubScraper = (() => {
-    const Logger = LoggerUtils.getLogger("IsaiDub")
-
     function scrapeTitlesFromAPage({ htmlData, log = false } = {}) {
         const $ = cheerio.load(htmlData)
         const titles = $(Shared.isaiDub.selector.titleName)
@@ -52,7 +49,6 @@ const IsaiDubScraper = (() => {
                 return titles
             }
         } catch (error) {
-            Logger.error()
             console.error(chalk.red(`Error fetching data from ${Shared.isaiDub.url.main + urlPath}: ${chalk.gray(error)}`))
             return []
         }
@@ -120,7 +116,7 @@ const IsaiDubScraper = (() => {
         Glob.create.folder(Shared.isaiDub.path.folder.raw)
 
         if (daily || Shared.args.all) {
-            Logger.log("Scraping daily updates page...")
+            console.log(chalk.blue("Scraping daily updates page..."))
 
             const isaiDubDbDaily = await scrapeAllIsaiDubTitlesFromUrl({ urlPath: Shared.isaiDub.url.sub.daily, allPages: true, log: true })
             Glob.write.json(Shared.isaiDub.path.raw.daily, isaiDubDbDaily)
