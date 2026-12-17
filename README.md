@@ -27,6 +27,8 @@ npm run update-imdb
 npm run update-imdb-cache
 ```
 
+If IMDb asks for captcha, solve it so the script will automatically continue where it left off.
+
 ## 3. Resolve IMDb Mismatched Titles (If any present)
 
 1. Check `out/user/IMDB Mismatched Titles.json` for the latest mismatches.
