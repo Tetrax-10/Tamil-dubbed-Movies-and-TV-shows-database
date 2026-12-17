@@ -33,6 +33,7 @@ const Shared = {
         selector: {
             titleName: "section[data-testid='find-results-section-title'] div.ipc-title--title >  a[href*='/title/tt']",
             year: "section[data-testid='find-results-section-title'] div.cli-title-metadata > ul > li:first-child",
+            captchaButton: "#amzn-captcha-verify-button, #amzn-btn-verify-internal", // begin or confirm button
             list: {
                 firstTitleElement: "section.ipc-page-section div.ipc-title--title >  a[href*='/title/tt'] > h3",
                 positionInput: "input.element-position-input",

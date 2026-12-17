@@ -31,9 +31,6 @@ const ImdbScraper = (() => {
             if (!isBrowserLaunched) {
                 ;[browser, page] = await Puppeteer.launch()
                 if (!(browser && page)) return
-                // resolve the captcha if asked within 25 seconds
-                page.goto("https://www.imdb.com/find/?s=tt&q=CAPTCHA%202023")
-                await page.waitForSelector(Shared.imdb.selector.titleName, { timeout: 25000 })
                 isBrowserLaunched = true
             }
 
@@ -48,18 +45,28 @@ const ImdbScraper = (() => {
 
             try {
                 await page.goto(`https://www.imdb.com/find/?s=tt&q=${encodeURIComponent(name)}${year ? `${encodeURIComponent(" " + year)}` : ""}`)
-                await page.waitForSelector(Shared.imdb.selector.titleName, { timeout: 5000 })
+                if (!(await page.waitForSelector(Shared.imdb.selector.titleName, { visible: true, timeout: 5000 }).catch(() => null))) {
+                    if (await page.waitForSelector(Shared.imdb.selector.captchaButton, { visible: true, timeout: 3000 }).catch(() => null)) {
+                        console.log(chalk.yellow("\nCaptcha encountered! Waiting for user to solve it..."))
+                        await page.waitForSelector(Shared.imdb.selector.titleName, { visible: true, timeout: 0 })
+                        console.log(chalk.blue("Captcha solved!\n"))
+                    } else {
+                        imdb[titleKey] = [null, null, null]
+                        console.log(chalk.red(`title not found on IMDb: ${titleKey} => null, null, null`))
+                        continue
+                    }
+                }
                 const imdbScrapeData = await page.evaluate((Shared) => {
                     const titleNameElement = document.querySelector(Shared.imdb.selector.titleName)
                     const titleYearElement = document.querySelector(Shared.imdb.selector.year)
                     const titleId = titleNameElement.getAttribute("href").match(/\/title\/(tt\d+)\/?/)?.[1] || null
 
-                    return [titleNameElement.textContent, titleYearElement.textContent.replace(/(\d{4}).*/, "$1"), titleId]
+                    return [titleNameElement.textContent, titleYearElement.textContent.match(/\b\d{4}\b/)?.[0] ?? null, titleId]
                 }, Shared)
 
                 if (removeDuplicates && imdbStringified.includes(`"${imdbScrapeData[2]}"`)) {
                     imdbDuplicateTitles[titleKey] = imdbScrapeData
-                    if (log) console.log(chalk.red(`duplicate: ${titleKey} => ${imdbScrapeData[0]}, ${imdbScrapeData[1]}, ${imdbScrapeData[2]}`))
+                    if (log) console.log(chalk.yellow(`duplicate: ${titleKey} => ${imdbScrapeData[0]}, ${imdbScrapeData[1]}, ${imdbScrapeData[2]}`))
                 } else {
                     imdb[titleKey] = imdbScrapeData
                     if (log) console.log(chalk.green(`added: ${titleKey} => ${imdbScrapeData[0]}, ${imdbScrapeData[1]}, ${imdbScrapeData[2]}`))

@@ -125,7 +125,7 @@ const ImdbUtils = (() => {
         const imdb = Glob.get.json(Shared.imdb.path.db)
 
         const lastIndex = new Map()
-        const duplicates = {}
+        const duplicates = Glob.get.json(Shared.imdb.path.duplicateTitle) || {}
 
         Object.entries(imdb).forEach(([key, value]) => {
             const id = value[2]
@@ -163,8 +163,7 @@ const ImdbUtils = (() => {
         const imdb = Glob.get.json(Shared.imdb.path.db)
         const imdbUnavailableTitles = Glob.get.json(Shared.imdb.path.unavailableTitles)
         const isaiDubDbCorrectTitleNames = Glob.get.json(Shared.isaiDub.path.correctTitleNames)
-
-        const imdbMismatched = {}
+        const imdbMismatched = Glob.get.json(Shared.imdb.path.mismatched) || {}
 
         let autoCorrectedTitlesCount = 0
         for (const titleKey in imdb) {
