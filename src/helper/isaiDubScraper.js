@@ -1,6 +1,7 @@
 import axios from "axios"
 import chalk from "chalk"
 import * as cheerio from "cheerio"
+import { link } from "std-osc8"
 
 import Shared from "../shared/shared.js"
 import Glob from "../utils/glob.js"
@@ -9,13 +10,15 @@ const IsaiDubScraper = (() => {
     function scrapeTitlesFromAPage({ htmlData, log = false } = {}) {
         const $ = cheerio.load(htmlData)
         const titles = $(Shared.isaiDub.selector.titleName)
-            .map((i, titleElement) => {
+            .toArray()
+            .map((titleElement) => {
                 const mediaTitle = $(titleElement).text().trim()
-                if (log) console.log(chalk.green(mediaTitle))
+                const url = Shared.isaiDub.url.main + $(titleElement).attr("href")
 
-                return mediaTitle
+                if (log) console.log(chalk.green(link(mediaTitle, url)))
+
+                return [mediaTitle, url]
             })
-            .get()
 
         return titles.length ? titles : []
     }
@@ -30,7 +33,7 @@ const IsaiDubScraper = (() => {
     async function scrapeAllIsaiDubTitlesFromUrl({ urlPath = "", allPages = true, log = false, page = 1, needMaxPages = false } = {}) {
         try {
             const response = await axios.get(Shared.isaiDub.url.main + urlPath + `/?get-page=${page}`)
-            const titles = scrapeTitlesFromAPage({ htmlData: response.data, log: log })
+            const titleEntries = scrapeTitlesFromAPage({ htmlData: response.data, log: log })
 
             // scrapes all pages from given url path
             if (allPages) {
@@ -38,15 +41,16 @@ const IsaiDubScraper = (() => {
 
                 for (let page = 2; page <= maxNumPages; page++) {
                     const moreResponse = await axios.get(Shared.isaiDub.url.main + urlPath + `/?get-page=${page}`)
-                    const moreTitles = scrapeTitlesFromAPage({ htmlData: moreResponse.data, log: log })
-                    titles.push(...moreTitles)
+                    const moreTitleEntries = scrapeTitlesFromAPage({ htmlData: moreResponse.data, log: log })
+
+                    titleEntries.push(...moreTitleEntries)
                 }
             }
 
             if (needMaxPages) {
-                return [titles, scrapeMaxNumPages(response.data)]
+                return [titleEntries, scrapeMaxNumPages(response.data)]
             } else {
-                return titles
+                return titleEntries
             }
         } catch (error) {
             console.error(chalk.red(`Error fetching data from ${Shared.isaiDub.url.main + urlPath}: ${chalk.gray(error)}`))

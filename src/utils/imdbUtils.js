@@ -146,11 +146,11 @@ const ImdbUtils = (() => {
 
         if (Object.keys(duplicates).length) {
             Glob.write.json(Shared.imdb.path.duplicateTitle, duplicates)
-            console.log(chalk.red("\nDuplicates data found !!!"))
+            console.log(chalk.red("\n❌ Duplicates data found !!!"))
             return duplicates
         } else {
             Glob.delete(Shared.imdb.path.duplicateTitle)
-            console.log(chalk.blue("No duplicates data\n"))
+            console.log(chalk.blue("✅ No duplicates data\n"))
             return null
         }
     }
@@ -202,7 +202,7 @@ const ImdbUtils = (() => {
 
         if (Object.keys(imdbMismatched).length) {
             Glob.write.json(Shared.imdb.path.mismatched, SortUtils.customSortObject(imdbMismatched))
-            console.log(chalk.red("Mismatched data found !!!\n"))
+            console.log(chalk.red("❌ Mismatched data found !!!\n"))
 
             if (autoCorrectedTitlesCount) {
                 console.log(chalk.blue(`Auto corrected ${autoCorrectedTitlesCount} titles.\n`))
@@ -211,7 +211,7 @@ const ImdbUtils = (() => {
             return imdbMismatched
         } else {
             Glob.delete(Shared.imdb.path.mismatched)
-            console.log(chalk.blue("No mismatched data\n"))
+            console.log(chalk.blue("✅ No mismatched data\n"))
             return null
         }
     }
@@ -302,7 +302,9 @@ const ImdbUtils = (() => {
             Glob.write.json(Shared.isaiDub.path.correctTitleNames, SortUtils.customSortObject(isaiDubDbCorrectTitleNames))
 
             if (duplicateCount) console.log(chalk.yellow(`\nFound ${duplicateCount} duplicates while merging.`))
-            console.log(chalk.blue(`\nMerged ${mergeCount}/${imdbManuallyReviewedCount} manually reviewed ${mode} data into IMDb database.\n`))
+            console.log(
+                chalk.blue(`\n${mergeCount === imdbManuallyReviewedCount ? "✅" : "ℹ️"} Merged ${mergeCount}/${imdbManuallyReviewedCount} manually reviewed ${mode} data into IMDb database.\n`)
+            )
         }
     }
 

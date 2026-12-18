@@ -1,4 +1,5 @@
 import chalk from "chalk"
+import { link } from "std-osc8"
 
 import Shared from "../shared/shared.js"
 import Glob from "../utils/glob.js"
@@ -64,12 +65,13 @@ const ImdbScraper = (() => {
                     return [titleNameElement.textContent, titleYearElement.textContent.match(/\b\d{4}\b/)?.[0] ?? null, titleId]
                 }, Shared)
 
+                const url = `https://www.imdb.com/title/${imdbScrapeData[2]}/`
                 if (removeDuplicates && imdbStringified.includes(`"${imdbScrapeData[2]}"`)) {
                     imdbDuplicateTitles[titleKey] = imdbScrapeData
-                    if (log) console.log(chalk.yellow(`duplicate: ${titleKey} => ${imdbScrapeData[0]}, ${imdbScrapeData[1]}, ${imdbScrapeData[2]}`))
+                    if (log) console.log(chalk.yellow(link(`duplicate: ${titleKey} => ${imdbScrapeData[0]}, ${imdbScrapeData[1]}, ${imdbScrapeData[2]}`, url)))
                 } else {
                     imdb[titleKey] = imdbScrapeData
-                    if (log) console.log(chalk.green(`added: ${titleKey} => ${imdbScrapeData[0]}, ${imdbScrapeData[1]}, ${imdbScrapeData[2]}`))
+                    if (log) console.log(chalk.green(link(`added: ${titleKey} => ${imdbScrapeData[0]}, ${imdbScrapeData[1]}, ${imdbScrapeData[2]}`, url)))
                 }
             } catch (error) {
                 imdb[titleKey] = [null, null, null]

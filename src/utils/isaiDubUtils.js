@@ -1,4 +1,6 @@
 import chalk from "chalk"
+import { link } from "std-osc8"
+
 import IsaiDubScraper from "../helper/isaiDubScraper.js"
 import Shared from "../shared/shared.js"
 import Glob from "./glob.js"
@@ -87,27 +89,38 @@ const IsaiDubUtils = (() => {
 
         const isaiDubDailyDb = Glob.get.json(Shared.isaiDub.path.raw.daily)
         const latestTitle = isaiDubDailyDb[0]
-        let latestTitles = []
+        let latestTitleEntries = []
 
         console.log(chalk.blue("Checking for new titles on IsaiDub website..."))
 
-        const [firstPageLatestTitles, maxNumPage] = await IsaiDubScraper.scrape.url({ urlPath: Shared.isaiDub.url.sub.daily, allPages: false, needMaxPages: true })
+        const [firstPageLatestTitleEntries, maxNumPage] = await IsaiDubScraper.scrape.url({
+            urlPath: Shared.isaiDub.url.sub.daily,
+            allPages: false,
+            needMaxPages: true,
+        })
 
-        pageLoop: for (let page = 2; page <= maxNumPage; page++) {
-            if (!firstPageLatestTitles.includes(latestTitle)) {
-                const moreLatestTitles = await IsaiDubScraper.scrape.url({ urlPath: Shared.isaiDub.url.sub.daily, allPages: false, page: page })
+        const firstPageLatestTitleIndex = firstPageLatestTitleEntries.findIndex(([mediaTitle]) => mediaTitle === latestTitle)
 
-                for (const title of moreLatestTitles) {
-                    if (title !== latestTitle) {
-                        latestTitles.push(title)
+        if (firstPageLatestTitleIndex !== -1) {
+            latestTitleEntries = firstPageLatestTitleEntries.slice(0, firstPageLatestTitleIndex)
+        } else {
+            pageLoop: for (let page = 2; page <= maxNumPage; page++) {
+                const moreLatestTitleEntries = await IsaiDubScraper.scrape.url({
+                    urlPath: Shared.isaiDub.url.sub.daily,
+                    allPages: false,
+                    page: page,
+                })
+
+                for (const entry of moreLatestTitleEntries) {
+                    const [mediaTitle] = entry
+
+                    if (mediaTitle !== latestTitle) {
+                        latestTitleEntries.push(entry)
                     } else {
-                        latestTitles.unshift(...firstPageLatestTitles)
+                        latestTitleEntries.unshift(...firstPageLatestTitleEntries)
                         break pageLoop
                     }
                 }
-            } else {
-                latestTitles = firstPageLatestTitles.slice(0, firstPageLatestTitles.indexOf(latestTitle))
-                break
             }
         }
 
@@ -116,11 +129,11 @@ const IsaiDubUtils = (() => {
         const addTitles = Glob.get.json(Shared.imdb.path.addTitles)
         const duplicateTitle = []
 
-        for (const [index, title] of latestTitles.entries()) {
+        for (const [index, [title]] of latestTitleEntries.entries()) {
             const parsedTitle = parseTitleString(title)
             if (isaiDubDb.includes(parsedTitle) || addTitles.hasOwnProperty(parsedTitle)) {
                 duplicateTitle.push(title)
-                latestTitles.splice(index, 1)
+                latestTitleEntries.splice(index, 1)
             }
         }
 
@@ -130,9 +143,14 @@ const IsaiDubUtils = (() => {
             Glob.write.json(Shared.isaiDub.path.duplicateTitle, duplicateTitle)
         }
 
+        // Extract only titles for database storage
+        const latestTitles = latestTitleEntries.map(([mediaTitle]) => mediaTitle)
+
         if (latestTitles.length) {
             console.log(chalk.blue("Latest Titles:"))
-            console.log(latestTitles)
+
+            // Print clickable titles with their URLs
+            console.log(latestTitleEntries.map(([mediaTitle, url]) => chalk.green(link(mediaTitle, url))).join("\n"))
 
             isaiDubDailyDb.unshift(...latestTitles)
             Glob.write.json(Shared.isaiDub.path.raw.daily, isaiDubDailyDb)
