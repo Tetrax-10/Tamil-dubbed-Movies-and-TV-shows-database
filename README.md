@@ -73,7 +73,7 @@ If IMDb asks for captcha, solve it so the script will automatically continue whe
     npm run mergeDuplicate-imdb
     ```
 
-## 5. Remove Unwanted Titles (Optional)
+## 5. Remove Unwanted Titles (If you want to)
 
 If you need to remove duplicate titles or unwanted content (e.g. Indian content, episodes, etc.):
 
@@ -87,7 +87,7 @@ npm run process-isaiDub
 npm run update-imdb-cache
 ```
 
-## 6. Edit Cached Movie Information (Optional)
+## 6. Edit Cached Movie Information (If you want to)
 
 If you want to modify the IMDb ID, movie name, or release year of an already-cached movie:
 
@@ -100,7 +100,26 @@ Then run:
 npm run process-imdb
 ```
 
-## 7. Sort the Public Folder
+## 7. Add a missing title (If you found any)
+
+If you found a title that has Tamil dubbed audio but not available in the database and isaiDub website:
+
+-   Add that title to `public/imdb/addTitles.json` in the specified format
+
+```js
+{
+    ...
+    "title|year" : ["title", "year", "imdbId"]
+}
+```
+
+Then run:
+
+```bash
+npm run update-imdb-cache
+```
+
+## 8. Sort the Public Folder
 
 Run:
 
@@ -108,7 +127,7 @@ Run:
 npm run sort-folders
 ```
 
-## 8. Generate the IMDb CSV
+## 9. Generate the IMDb CSV
 
 Run:
 
@@ -116,7 +135,7 @@ Run:
 npm run createCsv-imdb
 ```
 
-## 9. Import CSV Data into IMDb
+## 10. Import CSV Data into IMDb
 
 1. Install [IMDB List Importer](https://greasyfork.org/en/scripts/610335-imdb-list-importer) userscript.
 2. Choose the import method based on how you want to update your IMDb list.
@@ -172,6 +191,6 @@ All existing titles from position 102 onward will automatically shift down by on
 
 **Tip:** To easily find a title's position in `imdb.csv`, remove the first line (`Const`) and open the file in VS Code. The editor's line numbers will then match the corresponding title positions.
 
-## 10. Cleanup
+## 11. Cleanup
 
 1. Delete all files inside `./out/user/` folder.
