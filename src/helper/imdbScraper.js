@@ -95,7 +95,7 @@ const ImdbScraper = (() => {
         const imdb = await scrapeImdbByTitles({ titles: isaiDubDb, log: true })
 
         Glob.create.folder(Shared.imdb.path.folder)
-        Glob.write.json(Shared.imdb.path.db, imdb)
+        Glob.write.json(Shared.imdb.path.db, SortUtils.customSortObject(imdb))
 
         console.log(chalk.blue("\nDone\n"))
     }

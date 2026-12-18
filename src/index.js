@@ -40,7 +40,7 @@ program
     .option("--csv, --csv", "Creates CSV file that can be used to import all tamil dubbed titles in IMDB list")
 
     // misc
-    .option("-s, --sort", "Sorts files inside public folder")
+    .option("-s, --sort", "Sorts files inside /out and /public folder")
 
     .parse(process.argv)
 
@@ -75,5 +75,5 @@ if (process.argv.length <= 2) {
         await ImdbScraper.list.sync()
     }
 
-    SortUtils.customSortPublicFolder()
+    SortUtils.customSortFolders()
 })()

@@ -36,7 +36,7 @@ const ImdbUtils = (() => {
             sortedAndFiltered[titleKey] = imdbAddTitles[titleKey]
         }
 
-        Glob.write.json(Shared.imdb.path.db, sortedAndFiltered)
+        Glob.write.json(Shared.imdb.path.db, SortUtils.customSortObject(sortedAndFiltered))
 
         console.log(chalk.blue("Done\n"))
     }
@@ -74,7 +74,7 @@ const ImdbUtils = (() => {
 
             console.log(chalk.blue(`\nRefetched ${Object.keys(reScrapedTitles).length} unavailable titles\n`))
 
-            Glob.write.json(Shared.imdb.path.db, imdb)
+            Glob.write.json(Shared.imdb.path.db, SortUtils.customSortObject(imdb))
 
             processImdb({ forceRun: true })
         }
@@ -107,7 +107,7 @@ const ImdbUtils = (() => {
                 imdb[title] = latestImdbTitles[title]
             }
 
-            Glob.write.json(Shared.imdb.path.db, imdb)
+            Glob.write.json(Shared.imdb.path.db, SortUtils.customSortObject(imdb))
 
             console.log(chalk.blue(`\nFetched ${Object.keys(latestImdbTitles).length} new titles\n`))
 
@@ -201,7 +201,7 @@ const ImdbUtils = (() => {
         Glob.write.json(Shared.isaiDub.path.correctTitleNames, SortUtils.customSortObject(isaiDubDbCorrectTitleNames))
 
         if (Object.keys(imdbMismatched).length) {
-            Glob.write.json(Shared.imdb.path.mismatched, imdbMismatched)
+            Glob.write.json(Shared.imdb.path.mismatched, SortUtils.customSortObject(imdbMismatched))
             console.log(chalk.red("Mismatched data found !!!\n"))
 
             if (autoCorrectedTitlesCount) {
@@ -358,8 +358,8 @@ const ImdbUtils = (() => {
         }
 
         // adds titles that are manually added in public/imdb/addTitles.json
+        const initImdbCacheLength = Object.keys(imdbCache).length
         for (const titleKey in imdbAddTitles) {
-            const initImdbCacheLength = Object.keys(imdbCache).length
             imdbCache[titleKey] = imdbAddTitles[titleKey]
             if (initImdbCacheLength < Object.keys(imdbCache).length) isCachedDbUpdated = true
         }

@@ -5,9 +5,11 @@ import Glob from "./glob.js"
 const SortUtils = (() => {
     function customSortArray(a, b) {
         const isaiDubDb = Glob.get.json(Shared.isaiDub.path.db)
+        const imdbAddTitles = Glob.get.json(Shared.imdb.path.addTitles)
+        const allTitles = isaiDubDb.concat(Object.keys(imdbAddTitles))
 
-        const indexA = isaiDubDb.indexOf(a)
-        const indexB = isaiDubDb.indexOf(b)
+        const indexA = allTitles.indexOf(a)
+        const indexB = allTitles.indexOf(b)
 
         if (indexA === -1 && indexB === -1) {
             return 0
@@ -24,28 +26,32 @@ const SortUtils = (() => {
         return Object.fromEntries(Object.entries(object).sort((a, b) => customSortArray(a[0], b[0])))
     }
 
-    function customSortPublicFolder() {
+    function customSortFolders() {
         if (!Shared.args.sort) return
 
         const isaiDubDbCorrectTitleNames = Glob.get.json(Shared.isaiDub.path.correctTitleNames)
         const isaiDubDbRemoveTitles = Glob.get.json(Shared.isaiDub.path.removeTitles)
-        const imdbAddTitles = Glob.get.json(Shared.imdb.path.addTitles)
+
+        const imdb = Glob.get.json(Shared.imdb.path.db)
         const imdbCache = Glob.get.json(Shared.imdb.path.cache)
+        const imdbListIdCache = Glob.get.json(Shared.imdb.path.listIdCache)
         const imdbUnavailableTitles = Glob.get.json(Shared.imdb.path.unavailableTitles)
 
         Glob.write.json(Shared.isaiDub.path.correctTitleNames, customSortObject(isaiDubDbCorrectTitleNames))
         Glob.write.json(Shared.isaiDub.path.removeTitles, isaiDubDbRemoveTitles.sort())
-        Glob.write.json(Shared.imdb.path.addTitles, Object.fromEntries(Object.entries(imdbAddTitles).sort()))
+
+        Glob.write.json(Shared.imdb.path.db, customSortObject(imdb))
         Glob.write.json(Shared.imdb.path.cache, customSortObject(imdbCache))
+        Glob.write.json(Shared.imdb.path.listIdCache, customSortObject(imdbListIdCache))
         Glob.write.json(Shared.imdb.path.unavailableTitles, imdbUnavailableTitles.sort(customSortArray))
 
-        console.log(chalk.blue("Public folder sorted.\n"))
+        console.log(chalk.blue("Files inside /out and /public folders sorted.\n"))
     }
 
     return {
         customSortArray: customSortArray,
         customSortObject: customSortObject,
-        customSortPublicFolder: customSortPublicFolder,
+        customSortFolders: customSortFolders,
     }
 })()
 
