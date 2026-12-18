@@ -381,7 +381,6 @@ const ImdbUtils = (() => {
         const imdb = Glob.get.json(Shared.imdb.path.db)
         let csvContent = "Const\n"
 
-        // eslint-disable-next-line no-unused-vars
         for (const [, , imdbId] of Object.values(imdb)) {
             if (imdbId) csvContent += `${imdbId}\n`
         }

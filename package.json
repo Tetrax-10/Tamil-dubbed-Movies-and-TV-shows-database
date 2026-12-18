@@ -27,7 +27,7 @@
         "update-imdb-list": "node src/index.js --im -u -l",
         "sync-imdb-list": "node src/index.js --im --sy -l",
         "createCsv-imdb": "node src/index.js --im --csv",
-        "sort-public-folder": "node src/index.js -s"
+        "sort-folders": "node src/index.js -s"
     },
     "dependencies": {
         "@pinojs/json-colorizer": "^4.0.0",

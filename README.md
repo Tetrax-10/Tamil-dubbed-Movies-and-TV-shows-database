@@ -105,7 +105,7 @@ npm run process-imdb
 Run:
 
 ```bash
-npm run sort-public-folder
+npm run sort-folders
 ```
 
 ## 8. Generate the IMDb CSV

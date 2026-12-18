@@ -45,7 +45,7 @@ const SortUtils = (() => {
         Glob.write.json(Shared.imdb.path.listIdCache, customSortObject(imdbListIdCache))
         Glob.write.json(Shared.imdb.path.unavailableTitles, imdbUnavailableTitles.sort(customSortArray))
 
-        console.log(chalk.blue("Files inside /out and /public folders sorted.\n"))
+        console.log(chalk.blue("Files inside /out and /public folders are sorted.\n"))
     }
 
     return {
