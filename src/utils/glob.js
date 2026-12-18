@@ -43,7 +43,7 @@ const Glob = (() => {
     }
 
     function formatJson(object, options = {}) {
-        return formatContent(JSON.stringify(object), "json", options).slice(0, -1)
+        return formatContent(JSON.stringify(object), "json", options)
     }
 
     function writeJSON(filePath, object) {
