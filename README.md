@@ -7,7 +7,7 @@ A script that extracts Tamil dubbed Movies and TV show names from isaiDub websit
 ### This database is available as list in [IMDb](https://www.imdb.com/list/ls523475654/), [TMDB](https://www.themoviedb.org/list/8301936), [Letterboxd](https://letterboxd.com/raghavan_rave/list/all-tamil-dubbed-movies-and-tv-shows/)
 
 > [!IMPORTANT]
-> IMDb list contains all the titles and frequently updated, TMDB list lacks ~1.35% of the titles, Letterboxd list lacks ~1.87% of the titles which are mostly TV shows.
+> IMDb list contains all the titles, TMDB list lacks ~0.78% of the titles, Letterboxd list lacks ~4.68% of the titles which are mostly TV shows.
 
 </br>
 
