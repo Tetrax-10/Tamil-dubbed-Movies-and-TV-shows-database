@@ -2,7 +2,7 @@ const Shared = {
     args: {}, // auto generated program arguments
     isaiDub: {
         url: {
-            main: "https://isaidub.green",
+            main: "https://isaidubmovies.com",
             sub: {
                 daily: "/movie/tamil-dubbed-movies-download",
                 yearly: (year) => `/tamil-${year}-dubbed-movies`,
