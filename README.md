@@ -4,14 +4,27 @@ A script that extracts Tamil dubbed Movies and TV show names from isaiDub websit
 
 </br>
 
-### This database is available as list in [IMDb](https://www.imdb.com/list/ls523475654/), [TMDB](https://www.themoviedb.org/list/8301936), [Letterboxd](https://letterboxd.com/raghavan_rave/list/all-tamil-dubbed-movies-and-tv-shows/)
+## This database is available as list in [IMDb](https://www.imdb.com/list/ls523475654/), [TMDB](https://www.themoviedb.org/list/8301936), [Letterboxd](https://letterboxd.com/raghavan_rave/list/all-tamil-dubbed-movies-and-tv-shows/)
 
-> [!IMPORTANT]
-> IMDb list contains all the titles, TMDB list lacks ~0.78% of the titles, Letterboxd list lacks ~4.68% of the titles which are mostly TV shows.
+> IMDb list contains all titles. TMDB list is missing **~0.78%** of titles, mostly obscure Chinese titles, while Letterboxd list is missing **~4.68%**, primarily TV shows.
 
 </br>
 
-# Usage
+## How to use this with Stremio/Nuvio?
+
+If you use a metadata addon that supports importing external lists from IMDb, TMDB, or Letterboxd, simply import one of the lists into the addon.
+
+**My recommendation:** Use the [TMDB list](https://www.themoviedb.org/list/8301936) with [AIOMetadata](https://github.com/cedya77/aiometadata).
+
+</br>
+
+## How to integrate this into an addon you've developed?
+
+I recommend fetching the [TMDB list](https://www.themoviedb.org/list/8301936) directly using the [TMDB API](https://developer.themoviedb.org/v4/reference/list-details) and provide it as a catalog.
+
+</br>
+
+# How to update the list?
 
 ## 1. Update Shared Variables
 
